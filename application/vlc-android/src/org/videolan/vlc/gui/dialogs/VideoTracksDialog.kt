@@ -38,8 +38,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import org.videolan.libvlc.util.AndroidUtil
 import org.videolan.tools.DependencyProvider
+import org.videolan.tools.Settings
 import org.videolan.tools.dp
 import org.videolan.tools.setGone
 import org.videolan.tools.setVisible
@@ -49,9 +49,9 @@ import org.videolan.vlc.VlcMigrationHelper
 import org.videolan.vlc.databinding.PlayerOverlayTracksBinding
 import org.videolan.vlc.getDisableTrack
 import org.videolan.vlc.gui.dialogs.adapters.TrackAdapter
+import org.videolan.vlc.gui.dialogs.adapters.TrackOption
 import org.videolan.vlc.gui.dialogs.adapters.VlcTrack
 import org.videolan.vlc.gui.helpers.getBitmapFromDrawable
-import org.videolan.vlc.util.isTalkbackIsEnabled
 import org.videolan.vlc.isVLC4
 
 class VideoTracksDialog : VLCBottomSheetDialogFragment() {
@@ -67,6 +67,23 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
 
     lateinit var menuItemListener: (VideoTrackOption) -> Unit
     lateinit var trackSelectionListener: (String, TrackType) -> Unit
+
+    private val useInListOptions by lazy { Settings.trackOptionsInList }
+
+    private val audioOptions by lazy {
+        listOf(
+                TrackOption(getString(R.string.audio_delay), R.drawable.ic_delay, VideoTrackOption.AUDIO_DELAY)
+        )
+    }
+
+    private val subtitleOptions by lazy {
+        mutableListOf(
+                TrackOption(getString(R.string.spu_delay), R.drawable.ic_delay, VideoTrackOption.SUB_DELAY),
+                TrackOption(getString(R.string.subtitle_select), R.drawable.ic_subtitles_file, VideoTrackOption.SUB_PICK)
+        ).apply {
+            if (VlcMigrationHelper.isLolliPopOrLater) add(TrackOption(getString(R.string.download_subtitles), R.drawable.ic_download_subtitles, VideoTrackOption.SUB_DOWNLOAD))
+        }
+    }
 
     private fun onServiceChanged(service: PlaybackService?) {
         service?.let { playbackService ->
@@ -92,6 +109,10 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
                 trackAdapter.setOnTrackSelectedListener { track ->
                     trackSelectionListener.invoke(track.getId(), TrackType.AUDIO)
                 }
+                if (useInListOptions) {
+                    trackAdapter.setOptions(audioOptions)
+                    trackAdapter.optionClickListener = { menuItemListener.invoke(it); dismiss() }
+                }
                 binding.audioTracks.trackList.adapter = trackAdapter
                 binding.audioTracks.trackTitle.contentDescription = getString(R.string.talkback_audio_tracks)
             }
@@ -101,11 +122,14 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
                     trackAdapter.setOnTrackSelectedListener { track ->
                         trackSelectionListener.invoke(track.getId(), TrackType.SPU)
                     }
+                    if (useInListOptions) {
+                        trackAdapter.setOptions(subtitleOptions)
+                        trackAdapter.optionClickListener = { menuItemListener.invoke(it); dismiss() }
+                    }
                     binding.subtitleTracks.trackList.adapter = trackAdapter
                 } else {
                     binding.subtitleTracks.emptyView.text = getString(R.string.no_sub_renderer)
                     binding.subtitleTracks.emptyView.setVisible()
-                    binding.subtitleTracks.trackMore.setGone()
                 }
                 if (trackList.isEmpty()) binding.subtitleTracks.emptyView.setVisible()
                 binding.subtitleTracks.trackTitle.contentDescription = getString(R.string.talkback_subtitle_tracks)
@@ -144,51 +168,29 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
         binding.videoTracks.trackList.layoutManager = LinearLayoutManager(requireActivity())
         binding.subtitleTracks.trackList.layoutManager = LinearLayoutManager(requireActivity())
 
-        binding.videoTracks.trackMore.setGone()
-
         //prevent focus
         binding.tracksSeparator3.isEnabled = false
         binding.tracksSeparator2.isEnabled = false
 
+        if (useInListOptions) {
+            // Option B: options are in the RecyclerView as footer items; hide the inline container
+            binding.audioTracks.optionsContainer.setGone()
+            binding.subtitleTracks.optionsContainer.setGone()
+        } else {
+            // Option A: options are always visible inline beneath the section heading
+            generateSeparator(binding.audioTracks.options)
+            generateOptionItem(binding.audioTracks.options, getString(R.string.audio_delay), R.drawable.ic_delay, VideoTrackOption.AUDIO_DELAY)
+            generateSeparator(binding.audioTracks.options, true)
 
-
-        generateSeparator(binding.audioTracks.options)
-        generateOptionItem(binding.audioTracks.options, getString(R.string.audio_delay), R.drawable.ic_delay, VideoTrackOption.AUDIO_DELAY)
-        generateSeparator(binding.audioTracks.options, true)
-        binding.audioTracks.options.setAnimationUpdateListener {
-            binding.audioTracks.trackMore.rotation = if (binding.audioTracks.options.isCollapsed) 180F - (180F * it) else 180F * it
+            generateSeparator(binding.subtitleTracks.options)
+            generateOptionItem(binding.subtitleTracks.options, getString(R.string.spu_delay), R.drawable.ic_delay, VideoTrackOption.SUB_DELAY)
+            generateOptionItem(binding.subtitleTracks.options, getString(R.string.subtitle_select), R.drawable.ic_subtitles_file, VideoTrackOption.SUB_PICK)
+            if (VlcMigrationHelper.isLolliPopOrLater) generateOptionItem(binding.subtitleTracks.options, getString(R.string.download_subtitles), R.drawable.ic_download_subtitles, VideoTrackOption.SUB_DOWNLOAD)
+            generateSeparator(binding.subtitleTracks.options, true)
         }
+        // Hide inline options for video tracks (no options for video)
+        binding.videoTracks.optionsContainer.setGone()
 
-
-        generateSeparator(binding.subtitleTracks.options)
-        generateOptionItem(binding.subtitleTracks.options, getString(R.string.spu_delay), R.drawable.ic_delay, VideoTrackOption.SUB_DELAY)
-        generateOptionItem(binding.subtitleTracks.options, getString(R.string.subtitle_select), R.drawable.ic_subtitles_file, VideoTrackOption.SUB_PICK)
-        if (VlcMigrationHelper.isLolliPopOrLater) generateOptionItem(binding.subtitleTracks.options, getString(R.string.download_subtitles), R.drawable.ic_download_subtitles, VideoTrackOption.SUB_DOWNLOAD)
-        generateSeparator(binding.subtitleTracks.options, true)
-        binding.subtitleTracks.options.setAnimationUpdateListener {
-            binding.subtitleTracks.trackMore.rotation = if (binding.subtitleTracks.options.isCollapsed) 180F - (180F * it) else 180F * it
-        }
-
-        binding.audioTracks.trackMore.setOnClickListener {
-            binding.audioTracks.options.toggle()
-            binding.subtitleTracks.options.collapse()
-        }
-
-        if (requireActivity().isTalkbackIsEnabled()) {
-            binding.subtitleTracks.options.onReady {
-                binding.subtitleTracks.trackMore.setGone()
-                binding.subtitleTracks.options.lock()
-            }
-            binding.audioTracks.options.onReady {
-                binding.audioTracks.trackMore.setGone()
-                binding.audioTracks.options.lock()
-            }
-        }
-
-        binding.subtitleTracks.trackMore.setOnClickListener {
-            binding.subtitleTracks.options.toggle()
-            binding.audioTracks.options.collapse()
-        }
         super.onViewCreated(view, savedInstanceState)
         PlaybackService.serviceFlow.onEach { onServiceChanged(it) }.launchIn(lifecycleScope)
     }
@@ -230,4 +232,3 @@ class VideoTracksDialog : VLCBottomSheetDialogFragment() {
         SUB_DELAY, SUB_PICK, SUB_DOWNLOAD, AUDIO_DELAY
     }
 }
-

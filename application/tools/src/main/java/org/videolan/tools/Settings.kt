@@ -23,6 +23,7 @@ object Settings : SingletonHolder<SharedPreferences, Context>({ init(it.applicat
     var includeMissing = true
     var showHeaders = true
     var showAudioTrackInfo = false
+    var trackOptionsInList = false
     var videoJumpDelay = 10
     var videoLongJumpDelay = 20
     var videoDoubleTapJumpDelay = 10
@@ -50,6 +51,7 @@ object Settings : SingletonHolder<SharedPreferences, Context>({ init(it.applicat
         includeMissing = prefs.getBoolean(KEY_INCLUDE_MISSING, true)
         showHeaders = prefs.getBoolean(KEY_SHOW_HEADERS, true)
         showAudioTrackInfo = prefs.getBoolean(KEY_SHOW_TRACK_INFO, false)
+        trackOptionsInList = prefs.getBoolean(KEY_TRACK_OPTIONS_IN_LIST, false)
         videoJumpDelay = prefs.getInt(KEY_VIDEO_JUMP_DELAY, 10)
         videoLongJumpDelay = prefs.getInt(KEY_VIDEO_LONG_JUMP_DELAY, 20)
         videoDoubleTapJumpDelay = prefs.getInt(KEY_VIDEO_DOUBLE_TAP_JUMP_DELAY, 10)
@@ -183,6 +185,7 @@ const val PREF_PLAYLIST_TIPS_SHOWN = "playlist_tips_shown"
 const val PREF_AUDIOPLAYER_TIPS_SHOWN = "audioplayer_tips_shown"
 const val KEY_MEDIALIBRARY_SCAN = "ml_scan"
 const val KEY_SHOW_TRACK_INFO = "show_track_info"
+const val KEY_TRACK_OPTIONS_IN_LIST = "track_options_in_list"
 const val ML_SCAN_ON = 0
 const val ML_SCAN_OFF = 1
 

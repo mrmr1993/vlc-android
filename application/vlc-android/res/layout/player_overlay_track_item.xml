@@ -61,22 +61,9 @@
                 android:text="@string/subtitles"
                 android:textColor="@color/white"
                 android:textSize="16sp"
-                app:layout_constraintEnd_toStartOf="@id/track_more"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-                android:id="@+id/track_more"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="8dp"
-                android:focusable="true"
-                android:contentDescription="@string/more_actions"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                app:layout_constraintBottom_toBottomOf="@id/track_title"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/track_title"
-                app:srcCompat="@drawable/ic_collapse_arrow" />
 
         <FrameLayout
                 android:layout_width="match_parent"
@@ -85,7 +72,7 @@
                 android:id="@+id/options_container"
                 app:layout_constraintTop_toBottomOf="@+id/track_title">
 
-            <org.videolan.vlc.gui.view.CollapsibleLinearLayout
+            <LinearLayout
                     android:id="@+id/options"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
