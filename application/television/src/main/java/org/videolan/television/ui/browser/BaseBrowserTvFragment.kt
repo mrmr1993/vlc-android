@@ -29,6 +29,8 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.KeyEvent.*
 import android.view.LayoutInflater
@@ -54,6 +56,7 @@ import org.videolan.television.ui.*
 import org.videolan.tools.Settings
 import org.videolan.tools.putSingle
 import org.videolan.vlc.BuildConfig
+import org.videolan.vlc.gui.helpers.UiTools
 import org.videolan.vlc.gui.view.EmptyLoadingState
 import org.videolan.vlc.gui.view.RecyclerSectionItemGridDecoration
 import org.videolan.vlc.interfaces.BrowserFragmentInterface
@@ -77,6 +80,11 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
     abstract fun getColumnNumber(): Int
     abstract fun provideAdapter(eventsHandler: IEventsHandler<T>, itemSize: Int): TvItemAdapter
     abstract fun getDisplayPrefId(): String
+
+    /**
+     * Whether the model backing this list supports filtering it with a query.
+     */
+    protected open fun enableSearchOption() = true
 
     private var recyclerSectionItemGridDecoration: RecyclerSectionItemGridDecoration? = null
     lateinit var binding: SongBrowserBinding
@@ -139,6 +147,10 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
             sort(v)
         }
 
+        val searchClick: (View) -> Unit = {
+            showSearchBar()
+        }
+
         binding.headerButton.setOnClickListener(searchHeaderClick)
         binding.imageButtonHeader.setOnClickListener(searchHeaderClick)
 
@@ -147,6 +159,11 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
 
         binding.displayButton.setOnClickListener(displayClick)
         binding.imageButtonDisplay.setOnClickListener(displayClick)
+
+        binding.searchButton.setOnClickListener(searchClick)
+        binding.imageButtonSearch.setOnClickListener(searchClick)
+
+        setupSearchInput()
 
         spacing = resources.getDimensionPixelSize(R.dimen.kl_small)
         recyclerSectionItemGridDecoration = RecyclerSectionItemGridDecoration(resources.getDimensionPixelSize(R.dimen.recycler_section_header_tv_height), spacing, spacing, true, viewModel.nbColumns, viewModel.provider)
@@ -177,6 +194,15 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
             }
         })
         setAnimator(view as ConstraintLayout)
+        if (!enableSearchOption()) {
+            animationDelegate.setVisibility(binding.searchButton, View.GONE)
+            animationDelegate.setVisibility(binding.imageButtonSearch, View.GONE)
+            animationDelegate.setVisibility(binding.searchDescription, View.GONE)
+        }
+        (viewModel as SortableModel).filterQuery?.takeIf { it.isNotEmpty() }?.let {
+            animationDelegate.setVisibility(binding.searchBarContainer, View.VISIBLE)
+            binding.searchInput.setText(it)
+        }
         binding.list.adapter = adapter as RecyclerView.Adapter<*>
         if (!backgroundManager.isAttached) {
             backgroundManager.attachToView(view)
@@ -398,6 +424,50 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
         animationDelegate.showFAB()
     }
 
+    /**
+     * Filter the list as the query changes and give the focus back to the list once it's validated.
+     */
+    private fun setupSearchInput() {
+        binding.searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s?.toString() ?: ""
+                val model = viewModel as SortableModel
+                if (query.isEmpty()) model.restore() else model.filter(query)
+            }
+
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        binding.searchInput.setOnEditorActionListener { _, _, _ ->
+            UiTools.setKeyboardVisibility(binding.searchInput, false)
+            binding.list.requestFocus()
+            true
+        }
+    }
+
+    /**
+     * Show the search bar and focus it so that the on-screen keyboard shows up.
+     */
+    private fun showSearchBar() {
+        if (animationDelegate.isFABExpanded()) animationDelegate.collapseExtendedFAB()
+        animationDelegate.setVisibility(binding.searchBarContainer, View.VISIBLE)
+        binding.searchInput.requestFocus()
+        UiTools.setKeyboardVisibility(binding.searchInput, true)
+    }
+
+    /**
+     * Hide the search bar, drop the current query and give the focus back to the list.
+     */
+    private fun hideSearchBar() {
+        UiTools.setKeyboardVisibility(binding.searchInput, false)
+        binding.searchInput.setText("")
+        animationDelegate.setVisibility(binding.searchBarContainer, View.GONE)
+        binding.list.requestFocus()
+    }
+
+    private fun isSearchBarVisible() = binding.searchBarContainer.visibility == View.VISIBLE
+
     private var lastDpadEventTime = 0L
     override fun onKeyPressed(keyCode: Int) = when (keyCode) {
         KEYCODE_MENU -> {
@@ -405,11 +475,16 @@ abstract class BaseBrowserTvFragment<T> : Fragment(), BrowserFragmentInterface, 
             animationDelegate.expandExtendedFAB()
             true
         }
-        KEYCODE_BACK -> {
-            if (binding.headerListContainer.visibility == View.VISIBLE) {
+        KEYCODE_BACK -> when {
+            binding.headerListContainer.visibility == View.VISIBLE -> {
                 hideHeaderSelectionScreen()
                 true
-            } else false
+            }
+            isSearchBarVisible() -> {
+                hideSearchBar()
+                true
+            }
+            else -> false
         }
         /**
          * mitigate the perf issue when scrolling fast with d-pad

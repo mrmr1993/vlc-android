@@ -53,6 +53,8 @@ class MediaScrapingBrowserTvFragment : BaseBrowserTvFragment<MediaMetadataWithIm
 
     override fun getDisplayPrefId() = "display_tv_moviepedia_${(viewModel as MediaScrapingBrowserViewModel).category}"
 
+    override fun enableSearchOption() = false
+
     override lateinit var adapter: TvItemAdapter
 
     override fun getTitle() = when ((viewModel as MediaScrapingBrowserViewModel).category) {
