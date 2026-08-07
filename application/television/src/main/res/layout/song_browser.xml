@@ -107,11 +107,24 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/tv_overscan_vertical"
-                android:layout_marginEnd="@dimen/tv_overscan_horizontal"
+                android:layout_marginEnd="8dp"
                 android:background="@color/transparent"
                 android:elevation="6dp"
             android:contentDescription="@string/jump_to"
             app:srcCompat="@drawable/ic_tv_browser_jumptoheader"
+                app:layout_constraintEnd_toStartOf="@+id/searchButton"
+                app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/searchButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tv_overscan_vertical"
+                android:layout_marginEnd="@dimen/tv_overscan_horizontal"
+                android:background="@color/transparent"
+                android:elevation="6dp"
+            android:contentDescription="@string/search_in_list_hint"
+            app:srcCompat="@drawable/ic_tv_browser_search"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -143,6 +156,46 @@
                 tools:listitem="@layout/media_browser_tv_item">
 
         </org.videolan.television.ui.FocusableRecyclerView>
+
+    <LinearLayout
+            android:id="@+id/searchBarContainer"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/tv_overscan_horizontal"
+            android:layout_marginTop="@dimen/tv_overscan_vertical"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/rounded_corners"
+            android:elevation="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toStartOf="@+id/favoriteButton"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible">
+
+        <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@string/search"
+                app:srcCompat="@drawable/ic_tv_browser_search" />
+
+        <EditText
+                android:id="@+id/searchInput"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:hint="@string/search_in_list_hint"
+                android:imeOptions="actionSearch|flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:nextFocusDown="@id/list"
+                android:singleLine="true"
+                android:textAlignment="viewStart" />
+    </LinearLayout>
 
     <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/imageButtonDisplay"
@@ -199,6 +252,21 @@
                 android:nextFocusDown="@id/imageButtonSettings"
                 android:nextFocusForward="@id/imageButtonSort"
             app:srcCompat="@drawable/ic_fabtvmini_jumptoheader"
+                app:layout_constraintBottom_toBottomOf="@+id/imageButtonSettings"
+                app:layout_constraintEnd_toEndOf="@+id/imageButtonSettings"
+                app:layout_constraintStart_toStartOf="@+id/imageButtonSettings"
+                app:layout_constraintTop_toTopOf="@+id/imageButtonSettings" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/imageButtonSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+            android:contentDescription="@string/search_in_list_hint"
+                android:elevation="6dp"
+                android:nextFocusDown="@id/imageButtonHeader"
+            app:srcCompat="@drawable/ic_fabtvmini_search"
                 app:layout_constraintBottom_toBottomOf="@+id/imageButtonSettings"
                 app:layout_constraintEnd_toEndOf="@+id/imageButtonSettings"
                 app:layout_constraintStart_toStartOf="@+id/imageButtonSettings"
@@ -269,6 +337,23 @@
                 app:layout_constraintEnd_toEndOf="@+id/displayButton"
                 app:layout_constraintStart_toStartOf="@+id/displayButton"
                 app:layout_constraintTop_toBottomOf="@+id/sortButton" />
+
+        <TextView
+                android:id="@+id/searchDescription"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:alpha="0"
+                android:background="@drawable/rounded_corners"
+                android:paddingStart="8dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="4dp"
+                android:text="@string/search_in_list_hint"
+                app:layout_constraintEnd_toEndOf="@+id/searchButton"
+                app:layout_constraintStart_toStartOf="@+id/searchButton"
+                app:layout_constraintTop_toBottomOf="@+id/searchButton" />
 
         <TextView
                 android:id="@+id/headerDescription"
