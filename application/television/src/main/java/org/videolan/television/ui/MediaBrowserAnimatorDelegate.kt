@@ -57,6 +57,7 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
     private val fabFavorite = binding.imageButtonFavorite
     private val fabSort = binding.imageButtonSort
     private val fabDisplay = binding.imageButtonDisplay
+    private val fabSearch = binding.imageButtonSearch
 
     private var currenstate = MediaBrowserState.SCROLLED_UP
         set(value) {
@@ -111,6 +112,7 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
             binding.headerButton -> binding.headerDescription
             binding.sortButton -> binding.sortDescription
             binding.favoriteButton -> binding.favoriteDescription
+            binding.searchButton -> binding.searchDescription
             else -> null
         }
 
@@ -121,7 +123,7 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
 
         // FAB has to be expanded / collapsed when its focus changes
         if (currenstate != MediaBrowserState.SCROLLED_UP) {
-            if (!fabSettings.hasFocus() && !fabSort.hasFocus() && !fabDisplay.hasFocus() && !fabDisplay.hasFocus() && !fabHeader.hasFocus() && !fabFavorite.hasFocus() && currenstate != MediaBrowserState.HEADER_VISIBLE) {
+            if (!fabSettings.hasFocus() && !fabSort.hasFocus() && !fabDisplay.hasFocus() && !fabDisplay.hasFocus() && !fabHeader.hasFocus() && !fabFavorite.hasFocus() && !fabSearch.hasFocus() && currenstate != MediaBrowserState.HEADER_VISIBLE) {
                 collapseExtendedFAB()
             }
             if (v == fabSettings && hasFocus) {
@@ -185,6 +187,10 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
         scrolledDownFABCollapsedConstraintSet.setMargin(R.id.favoriteButton, ConstraintSet.END, 0)
         scrolledDownFABCollapsedConstraintSet.setMargin(R.id.favoriteButton, ConstraintSet.TOP, 0)
         scrolledDownFABCollapsedConstraintSet.setMargin(R.id.favoriteButton, ConstraintSet.BOTTOM, 0)
+        scrolledDownFABCollapsedConstraintSet.setMargin(R.id.searchButton, ConstraintSet.START, 0)
+        scrolledDownFABCollapsedConstraintSet.setMargin(R.id.searchButton, ConstraintSet.END, 0)
+        scrolledDownFABCollapsedConstraintSet.setMargin(R.id.searchButton, ConstraintSet.TOP, 0)
+        scrolledDownFABCollapsedConstraintSet.setMargin(R.id.searchButton, ConstraintSet.BOTTOM, 0)
 
         //New constraints for toolbar buttons to make them move to the FAB
         scrolledDownFABCollapsedConstraintSet.connect(R.id.sortButton, ConstraintSet.START, R.id.imageButtonSettings, ConstraintSet.START)
@@ -207,6 +213,11 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
         scrolledDownFABCollapsedConstraintSet.connect(R.id.favoriteButton, ConstraintSet.TOP, R.id.imageButtonSettings, ConstraintSet.TOP)
         scrolledDownFABCollapsedConstraintSet.connect(R.id.favoriteButton, ConstraintSet.BOTTOM, R.id.imageButtonSettings, ConstraintSet.BOTTOM)
 
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchButton, ConstraintSet.START, R.id.imageButtonSettings, ConstraintSet.START)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchButton, ConstraintSet.END, R.id.imageButtonSettings, ConstraintSet.END)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchButton, ConstraintSet.TOP, R.id.imageButtonSettings, ConstraintSet.TOP)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchButton, ConstraintSet.BOTTOM, R.id.imageButtonSettings, ConstraintSet.BOTTOM)
+
         //New constraints for the action description labels (they will be reused when expanding the FAB)
         scrolledDownFABCollapsedConstraintSet.clear(R.id.sortDescription, ConstraintSet.START)
         scrolledDownFABCollapsedConstraintSet.connect(R.id.sortDescription, ConstraintSet.END, R.id.imageButtonSort, ConstraintSet.START)
@@ -228,6 +239,11 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
         scrolledDownFABCollapsedConstraintSet.connect(R.id.favoriteDescription, ConstraintSet.TOP, R.id.imageButtonFavorite, ConstraintSet.TOP)
         scrolledDownFABCollapsedConstraintSet.connect(R.id.favoriteDescription, ConstraintSet.BOTTOM, R.id.imageButtonFavorite, ConstraintSet.BOTTOM)
 
+        scrolledDownFABCollapsedConstraintSet.clear(R.id.searchDescription, ConstraintSet.START)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchDescription, ConstraintSet.END, R.id.imageButtonSearch, ConstraintSet.START)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchDescription, ConstraintSet.TOP, R.id.imageButtonSearch, ConstraintSet.TOP)
+        scrolledDownFABCollapsedConstraintSet.connect(R.id.searchDescription, ConstraintSet.BOTTOM, R.id.imageButtonSearch, ConstraintSet.BOTTOM)
+
         // Title escapes by the top of the screen
         scrolledDownFABCollapsedConstraintSet.connect(R.id.title, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
         scrolledDownFABCollapsedConstraintSet.connect(R.id.ariane, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.TOP)
@@ -246,15 +262,18 @@ internal class MediaBrowserAnimatorDelegate(val binding: SongBrowserBinding, pri
         scrolledDownFABExpandedConstraintSet.clear(R.id.imageButtonSort, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.clear(R.id.imageButtonDisplay, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.clear(R.id.imageButtonFavorite, ConstraintSet.TOP)
+        scrolledDownFABExpandedConstraintSet.clear(R.id.imageButtonSearch, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.connect(R.id.imageButtonHeader, ConstraintSet.BOTTOM, R.id.imageButtonSettings, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.connect(R.id.imageButtonSort, ConstraintSet.BOTTOM, R.id.imageButtonHeader, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.connect(R.id.imageButtonFavorite, ConstraintSet.BOTTOM, R.id.imageButtonSort, ConstraintSet.TOP)
         scrolledDownFABExpandedConstraintSet.connect(R.id.imageButtonDisplay, ConstraintSet.BOTTOM, R.id.imageButtonFavorite, ConstraintSet.TOP)
+        scrolledDownFABExpandedConstraintSet.connect(R.id.imageButtonSearch, ConstraintSet.BOTTOM, R.id.imageButtonDisplay, ConstraintSet.TOP)
 
         scrolledDownFABExpandedConstraintSet.setAlpha(R.id.displayDescription, 1f)
         scrolledDownFABExpandedConstraintSet.setAlpha(R.id.sortDescription, 1f)
         scrolledDownFABExpandedConstraintSet.setAlpha(R.id.headerDescription, 1f)
         scrolledDownFABExpandedConstraintSet.setAlpha(R.id.favoriteDescription, 1f)
+        scrolledDownFABExpandedConstraintSet.setAlpha(R.id.searchDescription, 1f)
 
         /* See MediaBrowserState.HEADER_VISIBLE */
         //We clone the scrolledDownFABCollapsedConstraintSet state
@@ -303,6 +322,8 @@ fun BaseBrowserTvFragment<*>.setAnimator(cl: ConstraintLayout) {
     binding.displayButton.onFocusChangeListener = animationDelegate
     binding.sortButton.onFocusChangeListener = animationDelegate
     binding.favoriteButton.onFocusChangeListener = animationDelegate
+    binding.searchButton.onFocusChangeListener = animationDelegate
+    binding.imageButtonSearch.onFocusChangeListener = animationDelegate
     binding.imageButtonSort.onFocusChangeListener = animationDelegate
     binding.imageButtonDisplay.onFocusChangeListener = animationDelegate
     binding.imageButtonHeader.onFocusChangeListener = animationDelegate
