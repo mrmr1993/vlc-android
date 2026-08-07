@@ -1,0 +1,49 @@
+<!--
+  ~ *************************************************************************
+  ~  ic_fabtvmini_search.xml
+  ~ **************************************************************************
+  ~ Copyright © 2026 VLC authors and VideoLAN
+  ~ This program is free software; you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation; either version 2 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program; if not, write to the Free Software
+  ~ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston MA 02110-1301, USA.
+  ~ ***************************************************************************
+  ~
+  ~
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="40dp"
+        android:height="40dp"
+        android:viewportWidth="40"
+        android:viewportHeight="40">
+    <path
+            android:pathData="M20,20m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0"
+            android:strokeAlpha="1"
+            android:strokeLineJoin="round"
+            android:strokeWidth="12.59842491"
+            android:fillColor="@color/standard_selection_orange500_orange700"
+            android:strokeColor="#00000000"
+            android:fillType="nonZero"
+            android:fillAlpha="1"
+            android:strokeLineCap="butt" />
+    <path
+            android:pathData="M18,10c-4.4118,0 -8,3.5882 -8,8 0,4.4118 3.5882,8 8,8 1.9982,0 3.8228,-0.7452 5.2276,-1.9644l0.4867,0.4867v0.8081l4.8951,4.8951a1.1429,1.1429 0,0 0,0.0114 0.0114,1.1429 1.1429,0 0,0 0.808,0.3349 1.1429,1.1429 0,0 0,1.1429 -1.1429,1.1429 1.1429,0 0,0 -0.3349,-0.808l-4.9062,-4.9063h-0.8081l-0.4867,-0.4866C25.2542,21.8228 26,19.9982 26,18 26,13.5882 22.4118,10 18,10zM18,12.2857c3.1697,0 5.7143,2.5446 5.7143,5.7143 0,3.1697 -2.5446,5.7166 -5.7143,5.7166 -3.1697,0 -5.7143,-2.5469 -5.7143,-5.7166 0,-3.1697 2.5446,-5.7143 5.7143,-5.7143z"
+            android:strokeAlpha="1"
+            android:strokeLineJoin="round"
+            android:strokeWidth="1"
+            android:fillColor="#ffffff"
+            android:strokeColor="#00000000"
+            android:fillType="nonZero"
+            android:fillAlpha="1"
+            android:strokeLineCap="round" />
+</vector>
